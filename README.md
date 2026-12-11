@@ -1,1 +1,27 @@
 # CPV-Management-Pro
+
+Application de gestion pour le Centre Parole Vivante : réunions des responsables (samedi et dimanche), ordre du jour, événements, projets avec sous-projets, activités et tâches, membres, annonces de fin de culte, calendrier et tableaux.
+
+## Version actuelle : 0.8.0
+
+Fichiers prévus dans ce dépôt :
+
+- `cpv-management-pro.html` : l'application complète (un seul fichier, à ouvrir dans un navigateur ou à publier).
+- `icones/icone-B-monogramme-or.png` : icône retenue (monogramme CPV, or sur bordeaux).
+- `icones/icone-A-logo-sur-creme.png` et `icones/icone-C-medaillon-sombre.png` : autres variantes d'icône.
+
+## Ajouter les fichiers
+
+Dans GitHub : bouton **Add file** > **Upload files**, puis déposer `cpv-management-pro.html` et le dossier `icones`, et valider le commit.
+
+## Publier une release
+
+Dans GitHub : **Releases** > **Draft a new release**, créer un tag (par exemple `v0.8.0`), donner un titre et joindre `cpv-management-pro.html`.
+
+## Historique
+
+- 0.8.0 : annonces (mise en forme, jours libres, liens multiples), réunions (ordre du jour simple, kanban, regroupement), projets (planning, suivi), profils (connexion, droits), graphiques modifiables.
+- 0.7.0 : annonces avec période, lecture en culte, réunions avec projets à traiter.
+- 0.6.0 : projets en arbre (sous-projets, activités, tâches), navigation, réglages repliables.
+- 0.5.0 : photos de couverture, rappels, recherche globale, import et export Excel.
+- 0.1.0 à 0.4.0 : structure initiale, mode chaire, calendrier, thèmes.
