@@ -2,7 +2,7 @@
 
 Application de gestion pour le Centre Parole Vivante : réunions des responsables (samedi et dimanche), ordre du jour, événements, projets avec sous-projets, activités et tâches, membres, annonces de fin de culte, calendrier et tableaux.
 
-## Version actuelle : 0.8.0
+## Version actuelle : 0.9.0
 
 Fichiers prévus dans ce dépôt :
 
@@ -17,6 +17,14 @@ Dans GitHub : bouton **Add file** > **Upload files**, puis déposer `cpv-managem
 ## Publier une release
 
 Dans GitHub : **Releases** > **Draft a new release**, créer un tag (par exemple `v0.8.0`), donner un titre et joindre `cpv-management-pro.html`.
+
+## Collaboration Cloud V3 (0.9.0)
+
+- Une licence CPV pour un workspace d’organisation et plusieurs comptes nominatifs.
+- Activation par le Worker AppForge V3, création initiale du workspace, connexion, acceptation d’invitation, gestion des rôles et synchronisation manuelle par domaine métier.
+- Les données métier restent locales hors connexion. Les conflits de révision ne sont pas écrasés silencieusement ; l’utilisateur choisit explicitement la version à conserver.
+- Le produit `CPV-MANAGEMENT-PRO` doit être enregistré et sa politique `cloud_enabled`, `collaboration_enabled`, `workspace_enabled` activée côté administration V3. La collaboration reste désactivée par défaut pour les autres applications.
+- Les invitations retournent un jeton à transmettre par un canal privé ; l’envoi e-mail automatique n’est pas encore intégré.
 
 ## Historique
 
