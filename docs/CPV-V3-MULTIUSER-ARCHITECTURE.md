@@ -68,20 +68,35 @@ Schéma conceptuel à valider avant implémentation :
 
 Toutes les tables doivent utiliser des clés étrangères, index et contraintes adaptés. Les secrets d'invitation et de session ne sont stockés qu'en empreintes. Aucun mot de passe en clair, aucun secret Worker dans le navigateur.
 
-## 6. API Worker cible
+## 6. API Worker — routes réellement ajoutées dans la PR AppForge #60
 
-Routes à concevoir et tester avant intégration UI :
+La PR AppForge #60 ajoute une première version runtime sur une branche dédiée. Elle n'est pas fusionnée ni déployée en production à la date de cette mise à jour.
 
-- `POST /v1/workspace/bootstrap` : création initiale contrôlée du workspace à partir d'une licence active et d'une preuve d'installation autorisée.
-- `POST /v1/workspace/users/invite` : invitation nominative, vérification du quota et du rôle de l'acteur.
-- `POST /v1/workspace/users/accept` : acceptation d'une invitation à usage unique.
-- `POST /v1/workspace/login` : authentification nominative et émission d'un jeton court.
-- `POST /v1/workspace/logout` et `POST /v1/workspace/sessions/revoke` : révocation.
-- `GET /v1/workspace/me` : identité, workspace et permissions effectives.
-- `GET/PUT /v1/workspace/snapshot?resource=...` : lecture/écriture avec contrôle membership, rôle, quota et révision.
-- `GET /v1/workspace/audit` : consultation du journal selon le rôle.
+Routes présentes dans le code de cette PR :
 
-Chaque route doit vérifier : produit actif, licence active et éligible, politique Cloud/collaboration/workspace, workspace rattaché à la licence, membership actif, session non révoquée, rôle, quotas et limites de taille.
+- `POST /v1/workspace/bootstrap` : création initiale contrôlée du workspace à partir d'une licence et d'une installation autorisées.
+- `POST /v1/workspace/login` : connexion nominative.
+- `POST /v1/workspace/invitations` : création d'une invitation par un propriétaire ou administrateur, avec réservation d'un siège.
+- `POST /v1/workspace/invitations/accept` : acceptation d'une invitation à usage unique.
+- `GET /v1/workspace/me` : identité, workspace et rôle.
+- `POST /v1/workspace/logout` : révocation de la session courante.
+- `GET /v1/workspace/users` : liste des utilisateurs pour owner/admin.
+- `PATCH /v1/workspace/users/{id}` : modification du rôle ou de l'état ; les sessions de l'utilisateur sont révoquées.
+- `GET /v1/workspace/audit` : consultation paginée du journal (limite maximale 100 événements).
+- `GET/PUT /v1/workspace/snapshot?resource=...` : lecture/écriture avec révision optimiste.
+
+Sécurité déjà présente dans la PR #60 : PBKDF2-SHA-256 (210 000 itérations) avec sel individuel, empreintes SHA-256 des jetons de session et d'invitation, limitation persistante des tentatives de connexion, contrôle des politiques produit/licence, isolation par workspace et vérification du rôle côté Worker.
+
+Limites restant à traiter avant mise en production :
+
+- route dédiée de révocation d'une session ou de toutes les sessions ;
+- transfert contrôlé de propriété ;
+- tests d'isolation inter-workspaces, de révocation, d'expiration, de concurrence et de quotas sous charge ;
+- intégration et livraison sécurisée des invitations par e-mail ;
+- contrôle de taille et stratégie de découpage des données CPV volumineuses ;
+- mécanisme client de file offline, reprise et résolution explicite des conflits.
+
+Les chemins d'API ci-dessus remplacent les chemins conceptuels initiaux `/users/invite` et `/users/accept`. Ne pas considérer la PR #60 comme opérationnelle en production tant que revue, fusion, migration distante et déploiement approuvé ne sont pas achevés.
 
 ## 7. Synchronisation et conflits
 
