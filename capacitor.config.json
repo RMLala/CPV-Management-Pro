@@ -1,0 +1,7 @@
+{
+  "appId": "mg.cpv.managementpro",
+  "appName": "CPV Management Pro",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "backgroundColor": "#6f1737"
+}
