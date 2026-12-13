@@ -91,6 +91,13 @@ jobs:
           mkdir -p "$RUNNER_TEMP/cpv-signing"
           echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/cpv-signing/android-release.jks"
           test -s "$RUNNER_TEMP/cpv-signing/android-release.jks"
+      - name: Configure release signing
+        env:
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/cpv-signing/android-release.jks
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: node scripts/prepare-android.mjs
       - name: Build signed API29 Release APK
         env:
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/cpv-signing/android-release.jks
