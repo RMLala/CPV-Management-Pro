@@ -28,6 +28,11 @@ test('CPV V3 workspace integration preserves explicit product scoping and safe s
   assert.ok(html.includes('/v1/workspace/bootstrap'));
   assert.ok(html.includes('/v1/workspace/login'));
   assert.ok(html.includes('/v1/workspace/invitations'));
+  assert.ok(html.includes("k:'username'"), 'workspace auth must use usernames');
+  assert.ok(html.includes('cpvRenderInviteQr'), 'invitation QR rendering must be present');
+  assert.ok(html.includes("canManage=role==='owner'"), 'only the owner can administer the workspace');
+  assert.ok(!html.includes("'manager'"), 'manager role must be removed');
+  assert.ok(!html.includes("'admin'"), 'separate admin role must be removed');
   assert.ok(html.includes('expectedRevision'));
   assert.ok(html.includes('Conserver les données locales'));
   assert.ok(html.includes('Utiliser le Cloud'));
