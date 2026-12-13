@@ -58,3 +58,15 @@ test('CPV V3 does not persist short-lived Cloud tokens and serializes conflict r
   assert.ok(html.includes('async function cpvSyncResolve(mode){\n  if(cpvSyncInProgress)return;'));
   assert.ok(html.includes('finally{cpvSyncInProgress=false}'));
 });
+
+test('CPV Capacitor Android wrapper targets API29+ and uses the current standalone client', () => {
+  const pkg = JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  const config = JSON.parse(fs.readFileSync(new URL('../capacitor.config.json', import.meta.url), 'utf8'));
+  const androidScript = fs.readFileSync(new URL('../scripts/prepare-android.mjs', import.meta.url), 'utf8');
+  assert.equal(pkg.dependencies['@capacitor/android'], '6.2.0');
+  assert.equal(pkg.dependencies['@capacitor/core'], '6.2.0');
+  assert.equal(config.appId, 'mg.cpv.managementpro');
+  assert.match(androidScript, /minSdkVersion = 29/);
+  assert.match(androidScript, /versionCode 101/);
+  assert.match(androidScript, /versionName '1.0.1'/);
+});

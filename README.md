@@ -18,6 +18,13 @@ Dans GitHub : bouton **Add file** > **Upload files**, puis déposer `cpv-managem
 
 Dans GitHub : **Releases** > **Draft a new release**, créer un tag (par exemple `v0.8.0`), donner un titre et joindre `cpv-management-pro.html`.
 
+## Android API29 (1.0.1)
+
+- Wrapper Android basé sur Capacitor 6.2.0 ; le HTML reste la source métier unique.
+- `minSdkVersion` 29, `compileSdkVersion` 34, Java 17.
+- La release signée est construite par GitHub Actions avec les secrets de signature ; aucun keystore n'est versionné.
+- Le workflow vérifie la signature APK et tente un lancement sur émulateur API29.
+
 ## Collaboration Cloud V3 (1.0.1)
 
 - Une licence CPV pour un workspace d’organisation et plusieurs comptes nominatifs.

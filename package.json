@@ -1,0 +1,17 @@
+{
+  "name": "cpv-management-pro",
+  "version": "1.0.1",
+  "private": true,
+  "description": "CPV Management Pro standalone app wrapped with Capacitor for Android API29+",
+  "scripts": {
+    "prepare:web": "node scripts/prepare-web.mjs",
+    "android:sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "6.2.0",
+    "@capacitor/core": "6.2.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "6.2.0"
+  }
+}
