@@ -568,14 +568,19 @@ function cpvLoadAuth(){
     let tabToken='';try{tabToken=sessionStorage.getItem(CPV_AUTH_KEY+':session')||''}catch{}
     if(!tabToken&&saved.sessionToken){tabToken=saved.sessionToken;try{sessionStorage.setItem(CPV_AUTH_KEY+':session',tabToken)}catch{}}
     delete saved.sessionToken;
+    // Cloud access tokens are short-lived: never retain them in persistent browser storage.
+    delete saved.cloudToken;
+    delete saved.cloudExpiresAt;
     try{localStorage.setItem(CPV_AUTH_KEY,JSON.stringify(saved))}catch{}
-    return {...saved,sessionToken:tabToken};
+    return {...saved,sessionToken:tabToken,cloudToken:'',cloudExpiresAt:''};
   }catch{return {sessionToken:''}}
 }
 let cpvAuth=cpvLoadAuth();
 let cpvLastInviteToken='';
 const cpvSaveAuth=()=>{
-  const {sessionToken,...persisted}=cpvAuth;
+  const {sessionToken,cloudToken,cloudExpiresAt,...persisted}=cpvAuth;
+  // The renewable Cloud token remains memory-only; the licence token is retained
+  // to allow the standalone app to request a fresh short-lived Cloud token.
   localStorage.setItem(CPV_AUTH_KEY,JSON.stringify(persisted));
   try{if(sessionToken)sessionStorage.setItem(CPV_AUTH_KEY+':session',sessionToken);else sessionStorage.removeItem(CPV_AUTH_KEY+':session')}catch{}
 };
@@ -634,7 +639,19 @@ async function cpvSync(){
   }catch(e){if(el)el.textContent='Synchronisation interrompue : '+e.message+' · relancez-la pour reprendre.';cpvMessage(e.message)}
   finally{cpvSyncInProgress=false}
 }
-async function cpvSyncResolve(mode){if(cpvAuth.user?.role==='viewer'&&mode!=='cloud'){closeModal();return cpvMessage('Votre rôle ne permet pas de publier les données locales.')}closeModal();try{const resources=Object.keys(cpvResources()),remote={};for(const k of resources)remote[k]=await cpvCall('/v1/workspace/snapshot?resource='+k,'GET',null,cpvAuth.sessionToken);await cpvSyncApply(mode,remote,cpvResources(),cpvBaselineLoad());const el=$('cpv-sync-status');if(el)el.textContent='Synchronisation terminée · '+new Date().toLocaleString('fr-FR')}catch(e){cpvMessage(e.message)}}
+async function cpvSyncResolve(mode){
+  if(cpvSyncInProgress)return;
+  if(cpvAuth.user?.role==='viewer'&&mode!=='cloud'){closeModal();return cpvMessage('Votre rôle ne permet pas de publier les données locales.')}
+  cpvSyncInProgress=true;closeModal();
+  const el=$('cpv-sync-status');if(el)el.textContent='Application du choix de synchronisation…';
+  try{
+    const resources=Object.keys(cpvResources()),remote={};
+    for(const k of resources)remote[k]=await cpvCall('/v1/workspace/snapshot?resource='+k,'GET',null,cpvAuth.sessionToken);
+    await cpvSyncApply(mode,remote,cpvResources(),cpvBaselineLoad());
+    if(el)el.textContent='Synchronisation terminée · '+new Date().toLocaleString('fr-FR');
+  }catch(e){if(el)el.textContent='Synchronisation interrompue : '+e.message;cpvMessage(e.message)}
+  finally{cpvSyncInProgress=false}
+}
 async function cpvSyncApply(mode,remote,local,base){
   const nextBase={...base},pulled={};
   const readOnly=cpvAuth.user?.role==='viewer';
