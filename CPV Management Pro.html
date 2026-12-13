@@ -731,7 +731,7 @@ function applyTheme(){document.documentElement.dataset.theme=db.settings.theme}
 function setTheme(t){db.settings.theme=t;save();applyTheme();render()}
 
 /* ================= DONNÉES D'EXEMPLE ================= */
-function loadDemo(){if(cpvAuth?.user?.role==='viewer'){cpvMessage('Fonction indisponible en lecture seule.');return}
+function loadDemo(){if(cpvAuth?.user?.role==='viewer'){cpvMessage('Fonction indisponible en lecture seule.');return}if(cpvAuth?.user?.role==='viewer'){cpvMessage('Fonction indisponible en lecture seule.');return}
   clearDemo(false);
   const m1=uid(),m2=uid(),pid=uid(),rid=uid(),eid=uid();
   db.membres.push({id:m1,nom:'Exemple Pasteur',statut:'Responsable',arr:'1er',grp:'CEMES',role:'Pasteur',couleur:COLORS[0],demo:true},{id:m2,nom:'Exemple Diacre',statut:'Fidèle',arr:'2e',grp:'Autre',role:'Diacre',couleur:COLORS[4],demo:true});
@@ -744,7 +744,7 @@ function loadDemo(){if(cpvAuth?.user?.role==='viewer'){cpvMessage('Fonction indi
   db.annonces.push({id:uid(),rec:true,titre:'Exemple : collecte du mois',texte:'Merci de penser à la collecte.',date:'',arret:'',done:[],demo:true});
   save();render();
 }
-function clearDemo(redraw=true){if(cpvAuth?.user?.role==='viewer'){cpvMessage('Fonction indisponible en lecture seule.');return}
+function clearDemo(redraw=true){if(cpvAuth?.user?.role==='viewer'){cpvMessage('Fonction indisponible en lecture seule.');return}if(cpvAuth?.user?.role==='viewer'){cpvMessage('Fonction indisponible en lecture seule.');return}
   db.membres=db.membres.filter(x=>!x.demo);db.projets=db.projets.filter(x=>!x.demo);db.reunions=db.reunions.filter(x=>!x.demo);
   db.evenements=db.evenements.filter(x=>!x.demo);db.annonces=db.annonces.filter(x=>!x.demo);
   db.reunions.forEach(r=>r.odj=r.odj.filter(id=>db.projets.some(p=>p.id===id)));
@@ -1724,7 +1724,7 @@ function loadDemoV7(){
     {id:uid(),rec:false,titre:'Fête de la jeunesse',texte:'Inscriptions ouvertes dès dimanche.',date:d(3),arret:'',done:[],demo:true});
   save();render();
 }
-function clearDemo(redraw=true){
+function clearDemo(redraw=true){if(cpvAuth?.user?.role==='viewer'){cpvMessage('Fonction indisponible en lecture seule.');return}
   db.membres=db.membres.filter(x=>!x.demo);db.projets=db.projets.filter(x=>!x.demo);db.reunions=db.reunions.filter(x=>!x.demo);
   db.evenements=db.evenements.filter(x=>!x.demo);db.annonces=db.annonces.filter(x=>!x.demo);
   db.reunions.forEach(r=>r.odj=r.odj.filter(id=>db.projets.some(p=>p.id===id)));
@@ -1947,7 +1947,7 @@ function renderReunionDetail(id){
 }
 
 /* ----- exemples : annonces reliées et période ----- */
-function loadDemo(){
+function loadDemo(){if(cpvAuth?.user?.role==='viewer'){cpvMessage('Fonction indisponible en lecture seule.');return}
   loadDemoV7();
   const d=n=>iso(addDays(new Date(),n));
   const re=db.reunions.find(r=>r.demo&&r.odj.length)||db.reunions.find(r=>r.demo);
