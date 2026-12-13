@@ -3,8 +3,8 @@ import fs from 'node:fs';
 const variablesPath = 'android/variables.gradle';
 let variables = fs.readFileSync(variablesPath, 'utf8');
 variables = variables.replace(/minSdkVersion\s*=\s*\d+/, 'minSdkVersion = 29');
-variables = variables.replace(/compileSdkVersion\s*=\s*\d+/, 'compileSdkVersion = 35');
-variables = variables.replace(/targetSdkVersion\s*=\s*\d+/, 'targetSdkVersion = 35');
+variables = variables.replace(/compileSdkVersion\s*=\s*\d+/, 'compileSdkVersion = 34');
+variables = variables.replace(/targetSdkVersion\s*=\s*\d+/, 'targetSdkVersion = 34');
 fs.writeFileSync(variablesPath, variables);
 
 const appPath = 'android/app/build.gradle';
