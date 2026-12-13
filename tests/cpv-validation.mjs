@@ -30,6 +30,10 @@ test('CPV V3 workspace integration preserves explicit product scoping and safe s
   assert.ok(html.includes('/v1/workspace/invitations'));
   assert.ok(html.includes("k:'username'"), 'workspace auth must use usernames');
   assert.ok(html.includes('cpvRenderInviteQr'), 'invitation QR rendering must be present');
+  assert.ok(html.includes('installationId:cpvInstallId()'), 'invite acceptance must authorize the collaborator device');
+  assert.ok(html.includes('cpvSetSession(d)'), 'invite acceptance must establish a session immediately');
+  assert.ok(html.includes('workspaceId:cpvAuth.workspace?.id'), 'collaborators must be able to reconnect without a licence code');
+  assert.ok(html.includes('n’ont pas à saisir le code de licence commerciale'), 'collaborator onboarding must explain that no second licence code is required');
   assert.ok(html.includes("canManage=role==='owner'"), 'only the owner can administer the workspace');
   assert.ok(!html.includes("'manager'"), 'manager role must be removed');
   assert.ok(!html.includes("'admin'"), 'separate admin role must be removed');
