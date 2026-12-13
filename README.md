@@ -2,11 +2,11 @@
 
 Application de gestion pour le Centre Parole Vivante : réunions des responsables (samedi et dimanche), ordre du jour, événements, projets avec sous-projets, activités et tâches, membres, annonces de fin de culte, calendrier et tableaux.
 
-## Version actuelle : 0.9.0
+## Version actuelle : 1.0.1
 
 Fichiers prévus dans ce dépôt :
 
-- `cpv-management-pro.html` : l'application complète (un seul fichier, à ouvrir dans un navigateur ou à publier).
+- `CPV Management Pro.html` : l'application complète (un seul fichier, à ouvrir dans un navigateur ou à publier).
 - `icones/icone-B-monogramme-or.png` : icône retenue (monogramme CPV, or sur bordeaux).
 - `icones/icone-A-logo-sur-creme.png` et `icones/icone-C-medaillon-sombre.png` : autres variantes d'icône.
 
@@ -18,13 +18,16 @@ Dans GitHub : bouton **Add file** > **Upload files**, puis déposer `cpv-managem
 
 Dans GitHub : **Releases** > **Draft a new release**, créer un tag (par exemple `v0.8.0`), donner un titre et joindre `cpv-management-pro.html`.
 
-## Collaboration Cloud V3 (0.9.0)
+## Collaboration Cloud V3 (1.0.1)
 
 - Une licence CPV pour un workspace d’organisation et plusieurs comptes nominatifs.
 - Activation par le Worker AppForge V3, création initiale du workspace, connexion, acceptation d’invitation, gestion des rôles et synchronisation manuelle par domaine métier.
 - Les données métier restent locales hors connexion. Les conflits de révision ne sont pas écrasés silencieusement ; l’utilisateur choisit explicitement la version à conserver.
 - Le produit `CPV-MANAGEMENT-PRO` doit être enregistré et sa politique `cloud_enabled`, `collaboration_enabled`, `workspace_enabled` activée côté administration V3. La collaboration reste désactivée par défaut pour les autres applications.
-- Les invitations retournent un jeton à transmettre par un canal privé ; l’envoi e-mail automatique n’est pas encore intégré.
+- Les invitations retournent un jeton à usage unique à transmettre par un canal privé ; l’envoi e-mail automatique n’est pas encore intégré.
+- Le rôle Viewer est appliqué côté client à toutes les écritures métier locales : les changements partagés non autorisés sont annulés, et l'import/restauration locale ainsi que le mode admin sont bloqués.
+- Les préférences locales de l'utilisateur (ex. thème et PIN) restent distinctes des données métier partagées.
+- La validation CI couvre le HTML et les contrats de rôle ; elle ne remplace pas le test réel sur deux appareils.
 
 ## Historique
 
