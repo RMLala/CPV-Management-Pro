@@ -25,6 +25,7 @@ test('standalone HTML contains syntactically valid inline JavaScript', () => {
 });
 test('CPV V3 workspace integration preserves explicit product scoping and safe sync controls', () => {
   assert.ok(html.includes("CPV_PRODUCT='CPV-MANAGEMENT-PRO'"));
+  assert.match(html, /Release: v1\.0\.1/);
   assert.ok(html.includes('/v1/workspace/bootstrap'));
   assert.ok(html.includes('/v1/workspace/login'));
   assert.ok(html.includes('/v1/workspace/invitations'));
