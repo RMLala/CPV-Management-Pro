@@ -25,6 +25,7 @@ test('standalone HTML contains syntactically valid inline JavaScript', () => {
 });
 test('CPV V3 workspace integration preserves explicit product scoping and safe sync controls', () => {
   assert.ok(html.includes("CPV_PRODUCT='CPV-MANAGEMENT-PRO'"));
+  assert.match(html, /Release: v1\.0\.1/);
   assert.ok(html.includes('/v1/workspace/bootstrap'));
   assert.ok(html.includes('/v1/workspace/login'));
   assert.ok(html.includes('/v1/workspace/invitations'));
@@ -40,6 +41,15 @@ test('CPV V3 workspace integration preserves explicit product scoping and safe s
   assert.ok(html.includes('expectedRevision'));
   assert.ok(html.includes('Conserver les données locales'));
   assert.ok(html.includes('Utiliser le Cloud'));
+});
+
+test('Viewer role blocks local mutations, admin mode and backup restore', () => {
+  assert.match(html, /function cpvViewerRestoreSharedData\(\)/);
+  assert.match(html, /if\(cpvViewerRestoreSharedData\(\)\)return/);
+  assert.match(html, /Votre rôle Viewer ne permet pas d’utiliser le mode administrateur local/);
+  assert.match(html, /Restauration désactivée : votre rôle est en lecture seule/);
+  assert.match(html, /Fonction indisponible en lecture seule/);
+  assert.match(html, /créations, modifications, suppressions et restauration locale sont bloquées/);
 });
 
 test('CPV V3 does not persist short-lived Cloud tokens and serializes conflict resolution', () => {

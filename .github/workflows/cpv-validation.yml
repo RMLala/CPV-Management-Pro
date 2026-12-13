@@ -16,3 +16,10 @@ jobs:
           node-version: '22'
       - name: Validate standalone HTML and workspace integration
         run: node --test tests/cpv-validation.mjs
+      - name: Package standalone HTML release
+        uses: actions/upload-artifact@v4
+        with:
+          name: CPV-Management-Pro-1.0.1-HTML
+          path: CPV Management Pro.html
+          if-no-files-found: error
+          retention-days: 30
