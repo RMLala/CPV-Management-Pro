@@ -36,7 +36,7 @@ jobs:
         run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.2.1'
       - name: Build API29 Debug validation APK
         run: cd android && ./gradlew --no-daemon assembleDebug
       - name: Package standalone HTML
@@ -75,7 +75,7 @@ jobs:
         run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.2.1'
       - name: Validate and decode production signing secrets
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -102,7 +102,7 @@ jobs:
         run: |
           APK="android/app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --verbose --print-certs "$APK"
           mkdir -p release-output
           cp "$APK" release-output/CPV-Management-Pro-1.0.1-API29-Release.apk
       - uses: actions/upload-artifact@v4
