@@ -32,3 +32,10 @@ test('CPV V3 workspace integration preserves explicit product scoping and safe s
   assert.ok(html.includes('Conserver les données locales'));
   assert.ok(html.includes('Utiliser le Cloud'));
 });
+
+test('CPV V3 does not persist short-lived Cloud tokens and serializes conflict resolution', () => {
+  assert.ok(html.includes('const {sessionToken,cloudToken,cloudExpiresAt,...persisted}=cpvAuth'));
+  assert.ok(html.includes("delete saved.cloudToken"));
+  assert.ok(html.includes('async function cpvSyncResolve(mode){\n  if(cpvSyncInProgress)return;'));
+  assert.ok(html.includes('finally{cpvSyncInProgress=false}'));
+});
