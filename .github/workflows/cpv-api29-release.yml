@@ -33,7 +33,7 @@ jobs:
       - name: Configure API29 Android target
         run: node scripts/prepare-android.mjs
       - name: Install Android SDK packages
-        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+        run: sdkmanager --install "platforms;android-34" "build-tools;34.0.0"
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.2.1'
@@ -72,7 +72,7 @@ jobs:
       - name: Configure API29 Android target
         run: node scripts/prepare-android.mjs
       - name: Install Android SDK packages
-        run: sdkmanager --install "platforms;android-35" "build-tools;35.0.0"
+        run: sdkmanager --install "platforms;android-34" "build-tools;34.0.0"
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.2.1'
