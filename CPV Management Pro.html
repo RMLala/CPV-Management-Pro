@@ -642,17 +642,21 @@ async function cpvSyncApply(mode,remote,local,base){
     const rr=remote[k],server=rr.snapshot?.data??rr.snapshot,lv=JSON.stringify(local[k]),rv=JSON.stringify(server);
     if(readOnly){
       if((mode==='cloud'||(mode==='auto'&&Object.hasOwn(base,k)&&lv===base[k]&&rv!==lv))&&server!==null)pulled[k]=server;
-      nextBase[k]=rv;
+      else nextBase[k]=rv;
     }else if(rr.revision===0||mode==='local'||(mode==='auto'&&(!Object.hasOwn(base,k)||lv!==base[k])&&rv!==lv)){
       await cpvCall('/v1/workspace/snapshot?resource='+k,'PUT',{expectedRevision:rr.revision,snapshot:{data:local[k]}},cpvAuth.sessionToken);
       nextBase[k]=lv;
     }else if(mode==='cloud'||(mode==='auto'&&Object.hasOwn(base,k)&&lv===base[k]&&rv!==lv)){
-      if(server!==null)pulled[k]=server;nextBase[k]=rv;
+      if(server!==null)pulled[k]=server;else nextBase[k]=rv;
     }else nextBase[k]=lv;
-    // Durable per-resource checkpoint: an interrupted sync can safely resume.
+    // Checkpoint completed writes/no-ops, but never mark a Cloud pull complete
+    // before the pulled data has actually been applied to the local database.
     localStorage.setItem(CPV_BASELINE_KEY,JSON.stringify(nextBase));
   }
-  if(Object.keys(pulled).length)cpvApplyResources({...cpvResources(),...pulled});
+  if(Object.keys(pulled).length){
+    cpvApplyResources({...cpvResources(),...pulled});
+    for(const [k,value] of Object.entries(pulled))nextBase[k]=JSON.stringify(value);
+  }
   localStorage.setItem(CPV_BASELINE_KEY,JSON.stringify(nextBase));
   if($('cpv-sync-status'))$('cpv-sync-status').textContent='Synchronisation terminée · '+new Date().toLocaleString('fr-FR');
 }
