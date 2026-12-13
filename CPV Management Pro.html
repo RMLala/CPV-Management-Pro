@@ -155,7 +155,25 @@ db={...DEF,...db,cats:{...DEF.cats,...(db.cats||{})},settings:{...DEF.settings,.
 let _snap=null;
 const COLL={reunions:'Réunion',evenements:'Événement',projets:'Projet',membres:'Membre',annonces:'Annonce'};
 function snapOf(){const o={};Object.keys(COLL).forEach(k=>(db[k]||[]).forEach(x=>{o[k+':'+x.id]={j:JSON.stringify(x),n:x.titre||x.nom||''}}));return o}
+function cpvViewerRestoreSharedData(){
+  if(cpvAuth?.user?.role!=='viewer')return false;
+  try{
+    const stored=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(!stored)return false;
+    const currentShared={...db},savedShared={...stored};
+    delete currentShared.settings;delete savedShared.settings;
+    if(JSON.stringify(currentShared)===JSON.stringify(savedShared))return false;
+    const localSettings={...(db.settings||{})};
+    db={...DEF,...stored,settings:{...DEF.settings,...(stored.settings||{}),...localSettings}};
+    _snap=snapOf();
+    const status=$('cpv-sync-status');
+    if(status)status.textContent='Lecture seule : les modifications locales sont bloquées pour ce compte.';
+    render();
+    return true;
+  }catch{return false}
+}
 function save(){
+  if(cpvViewerRestoreSharedData())return;
   try{
     const cur=snapOf();
     if(_snap){
@@ -432,6 +450,7 @@ function renderMem(){
 function memInfo(id){const m=find(db.membres,id);const ts=allTasks().filter(t=>(t.membres||[]).includes(id));
   modalOpen(esc(m.nom),`<p><b>${esc(m.statut)}</b> · ${esc(m.arr)} · ${esc(m.grp)}</p><p class="mut">${esc(m.role)} ${m.tel?'· '+esc(m.tel):''}</p><h3 style="margin-top:12px">Tâches affectées</h3>${ts.map(t=>`<div class="item">${STAT_ICO[t.statut]} ${esc(t.titre)} <span class="mut">${esc(t.proj)} · ${fmtD(t.ech)}</span></div>`).join('')||'<p class="mut">Aucune tâche.</p>'}`,`<button class="btn" onclick="closeModal()">Fermer</button>`)}
 function adminLogin(){
+  if(cpvAuth?.user?.role==='viewer'){cpvMessage('Votre rôle Viewer ne permet pas d’utiliser le mode administrateur local.');return}
   if(!db.settings.admin){openForm('Créer le mot de passe admin',[{k:'p',l:'Mot de passe admin (à conserver)',t:'password'}],{},async out=>{if(out.p.length<4)return 'Au moins 4 caractères.';db.settings.admin=await hashPin(out.p);isAdmin=true;save()});return}
   openForm('Mode admin',[{k:'p',l:'Mot de passe admin',t:'password'}],{},async out=>{if(await hashPin(out.p)===db.settings.admin){isAdmin=true;return null}return 'Mot de passe incorrect.'});
 }
@@ -558,7 +577,7 @@ function workspacePanel(){
   if(!a.sessionToken&&!a.licenseToken)return `<div class="card"><h3>Rejoindre une organisation CPV</h3><p class="mut">Les collaborateurs rejoignent l’espace avec le code d’invitation ou le QR transmis par le propriétaire. Ils n’ont pas à saisir le code de licence commerciale.</p><button class="btn" onclick="cpvOpenAccept()">Accepter une invitation</button><div class="err" id="cpv-msg"></div></div><div class="card"><h3>Activation du propriétaire</h3><p class="mut">Le propriétaire de l’organisation active ici la licence commerciale CPV une seule fois.</p><div class="row"><input id="cpv-license-code" class="grow" type="password" placeholder="Code de licence CPV"><button class="btn" onclick="cpvActivate()">Activer</button></div><div class="err" id="cpv-msg"></div></div>`;
   if(!a.sessionToken)return `<div class="card"><h3>Licence de l’organisation activée</h3><div class="mut">Produit : CPV-MANAGEMENT-PRO · Créez l’espace propriétaire ou connectez un compte existant.</div><div class="row"><button class="btn" onclick="cpvOpenBootstrap()">Créer l’espace de l’organisation</button><button class="ghost" onclick="cpvOpenLogin()">Connexion utilisateur</button><button class="ghost" onclick="cpvOpenAccept()">Accepter une invitation</button></div><div class="err" id="cpv-msg"></div></div>`;
   const role=a.user?.role||'viewer',canManage=role==='owner',readOnly=role==='viewer';
-  return `<div class="card"><div class="row"><h3 style="flex:1">Espace partagé CPV</h3><span class="tag">${esc(role)}</span></div><p><b>${esc(a.workspace?.name||'Organisation CPV')}</b><br><span class="mut">${esc(a.user?.displayName||'')} · ${esc(a.user?.username||'')}</span></p><div class="row"><button class="btn" onclick="cpvSync()">⇅ ${readOnly?'Consulter le Cloud':'Synchroniser les données'}</button>${canManage?'<button class="ghost" onclick="cpvUsers()">Utilisateurs</button><button class="ghost" onclick="cpvOpenInvite()">Inviter</button>':''}<button class="ghost" onclick="cpvLogout()">Déconnexion</button></div><div id="cpv-sync-status" class="mut">${readOnly?'Accès lecture seule · aucune donnée locale ne sera envoyée.':'Synchronisation manuelle disponible · données locales conservées hors connexion.'}</div>${canManage&&cpvLastInviteToken?`<div class="item"><b>Invitation à transmettre (code ou QR)</b><textarea id="cpv-invite-token" rows="3" readonly>${esc(cpvLastInviteToken)}</textarea><div id="cpv-invite-qr" style="display:flex;justify-content:center;padding:12px"></div><button class="ghost" onclick="GenUICopyCpv()">Copier le code</button><small class="mut">Le QR contient le code à usage unique. Si le QR n’est pas disponible hors ligne, transmettez le code copié.</small></div>`:""}<div id="cpv-users" style="margin-top:10px"></div><div class="err" id="cpv-msg"></div></div>`;
+  return `<div class="card"><div class="row"><h3 style="flex:1">Espace partagé CPV</h3><span class="tag">${esc(role)}</span></div><p><b>${esc(a.workspace?.name||'Organisation CPV')}</b><br><span class="mut">${esc(a.user?.displayName||'')} · ${esc(a.user?.username||'')}</span></p><div class="row"><button class="btn" onclick="cpvSync()">⇅ ${readOnly?'Consulter le Cloud':'Synchroniser les données'}</button>${canManage?'<button class="ghost" onclick="cpvUsers()">Utilisateurs</button><button class="ghost" onclick="cpvOpenInvite()">Inviter</button>':''}<button class="ghost" onclick="cpvLogout()">Déconnexion</button></div><div id="cpv-sync-status" class="mut">${readOnly?'Accès lecture seule · créations, modifications, suppressions et restauration locale sont bloquées.':'Synchronisation manuelle disponible · données locales conservées hors connexion.'}</div>${canManage&&cpvLastInviteToken?`<div class="item"><b>Invitation à transmettre (code ou QR)</b><textarea id="cpv-invite-token" rows="3" readonly>${esc(cpvLastInviteToken)}</textarea><div id="cpv-invite-qr" style="display:flex;justify-content:center;padding:12px"></div><button class="ghost" onclick="GenUICopyCpv()">Copier le code</button><small class="mut">Le QR contient le code à usage unique. Si le QR n’est pas disponible hors ligne, transmettez le code copié.</small></div>`:""}<div id="cpv-users" style="margin-top:10px"></div><div class="err" id="cpv-msg"></div></div>`;
 }
 const CPV_API='https://appforge-license-api.lalainaadclick.workers.dev';
 const CPV_PRODUCT='CPV-MANAGEMENT-PRO';
@@ -694,7 +713,7 @@ function renderParam(){
   <div class="card"><h3>Sauvegarde & restauration</h3><div class="mut">Sur Android, la sauvegarde se partage vers Google Drive ; sur ordinateur, elle se télécharge.</div><div class="row"><button class="btn" onclick="exportBackup()">⬇ Sauvegarder</button><label class="ghost" style="cursor:pointer">📂 Restaurer un fichier<input type="file" accept="application/json,.json" onchange="importBackup(this.files[0])" style="display:none"></label></div><div class="mut" id="bk-msg"></div></div>
   <div class="card"><h3>Collaboration Cloud V3</h3><div class="mut">Une licence CPV pour l’organisation, plusieurs comptes nominatifs et des données partagées. Les données métier restent conservées localement ; les identifiants de connexion sont distincts du mode admin local.</div>${workspacePanel()}</div><div class="card"><h3>Exemples</h3><div class="row"><button class="ghost" onclick="loadDemo()">Charger les exemples</button><button class="ghost" onclick="clearDemo()">Effacer les exemples</button></div></div>`;
 }
-function adminReset(){openForm('Nouveau mot de passe admin',[{k:'p',l:'Nouveau mot de passe',t:'password'}],{},async out=>{if(out.p.length<4)return 'Au moins 4 caractères.';db.settings.admin=await hashPin(out.p);save();return null})}
+function adminReset(){if(cpvAuth?.user?.role==='viewer'){cpvMessage('Votre rôle Viewer ne permet pas de modifier les paramètres administrateur.');return}openForm('Nouveau mot de passe admin',[{k:'p',l:'Nouveau mot de passe',t:'password'}],{},async out=>{if(out.p.length<4)return 'Au moins 4 caractères.';db.settings.admin=await hashPin(out.p);save();return null})}
 function exportBackup(){
   const fn='cpv-sauvegarde-'+today()+'.json';
   const blob=new Blob([JSON.stringify({app:'CPV Management Pro',version:4,date:new Date().toISOString(),data:db},null,2)],{type:'application/json'});
@@ -703,7 +722,7 @@ function exportBackup(){
   else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fn;document.body.appendChild(a);a.click();a.remove()}
   if($('bk-msg'))$('bk-msg').textContent='Sauvegarde préparée : '+fn;
 }
-function importBackup(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);const d=j.data||j;if(!Array.isArray(d.reunions))throw new Error();db={...DEF,...d,cats:{...DEF.cats,...(d.cats||{})},settings:{...DEF.settings,...(d.settings||{})}};save();applyTheme();render()}catch(e){if($('bk-msg'))$('bk-msg').textContent='Fichier non reconnu.'}};r.readAsText(f)}
+function importBackup(f){if(cpvAuth?.user?.role==='viewer'){if($('bk-msg'))$('bk-msg').textContent='Restauration désactivée : votre rôle est en lecture seule.';return}if(!f)return;const r=new FileReader();r.onload=()=>{try{const j=JSON.parse(r.result);const d=j.data||j;if(!Array.isArray(d.reunions))throw new Error();db={...DEF,...d,cats:{...DEF.cats,...(d.cats||{})},settings:{...DEF.settings,...(d.settings||{})}};save();applyTheme();render()}catch(e){if($('bk-msg'))$('bk-msg').textContent='Fichier non reconnu.'}};r.readAsText(f)}
 async function hashPin(s){try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){return 'x'+[...s].reduce((a,c)=>(a*31+c.charCodeAt(0))|0,7)}}
 async function unlock(){const h=await hashPin(val2('lock-in'));if(h===db.settings.pin){$('lock').style.display='none';$('lock-in').value=''}else $('lock-msg').textContent='Code incorrect'}
 async function setPin(){const p=val2('pin-new');if(p.length<4){$('pin-msg').textContent='Au moins 4 chiffres';return}db.settings.pin=await hashPin(p);save();render()}
@@ -712,7 +731,7 @@ function applyTheme(){document.documentElement.dataset.theme=db.settings.theme}
 function setTheme(t){db.settings.theme=t;save();applyTheme();render()}
 
 /* ================= DONNÉES D'EXEMPLE ================= */
-function loadDemo(){
+function loadDemo(){if(cpvAuth?.user?.role==='viewer'){cpvMessage('Fonction indisponible en lecture seule.');return}
   clearDemo(false);
   const m1=uid(),m2=uid(),pid=uid(),rid=uid(),eid=uid();
   db.membres.push({id:m1,nom:'Exemple Pasteur',statut:'Responsable',arr:'1er',grp:'CEMES',role:'Pasteur',couleur:COLORS[0],demo:true},{id:m2,nom:'Exemple Diacre',statut:'Fidèle',arr:'2e',grp:'Autre',role:'Diacre',couleur:COLORS[4],demo:true});
@@ -725,7 +744,7 @@ function loadDemo(){
   db.annonces.push({id:uid(),rec:true,titre:'Exemple : collecte du mois',texte:'Merci de penser à la collecte.',date:'',arret:'',done:[],demo:true});
   save();render();
 }
-function clearDemo(redraw=true){
+function clearDemo(redraw=true){if(cpvAuth?.user?.role==='viewer'){cpvMessage('Fonction indisponible en lecture seule.');return}
   db.membres=db.membres.filter(x=>!x.demo);db.projets=db.projets.filter(x=>!x.demo);db.reunions=db.reunions.filter(x=>!x.demo);
   db.evenements=db.evenements.filter(x=>!x.demo);db.annonces=db.annonces.filter(x=>!x.demo);
   db.reunions.forEach(r=>r.odj=r.odj.filter(id=>db.projets.some(p=>p.id===id)));
